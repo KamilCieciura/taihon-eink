@@ -389,6 +389,9 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
      * Called from the containing activity when a key [event] is received. It should return true
      * if the event was handled, false otherwise.
      */
+    private var lastVolumeKeyPressTime = 0L
+    private val volumeKeyDebounceMs = 350L
+    
     override fun handleKeyEvent(event: KeyEvent): Boolean {
         val isUp = event.action == KeyEvent.ACTION_UP
         val ctrlPressed = event.metaState.and(KeyEvent.META_CTRL_ON) > 0
@@ -398,6 +401,11 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
                 if (!config.volumeKeysEnabled || activity.viewModel.state.value.menuVisible) {
                     return false
                 } else if (isUp) {
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    if (now - lastVolumeKeyPressTime < volumeKeyDebounceMs) {
+                        return true
+                    }
+                    lastVolumeKeyPressTime = now
                     if (!config.volumeKeysInverted) moveDown() else moveUp()
                 }
             }
@@ -405,6 +413,11 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
                 if (!config.volumeKeysEnabled || activity.viewModel.state.value.menuVisible) {
                     return false
                 } else if (isUp) {
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    if (now - lastVolumeKeyPressTime < volumeKeyDebounceMs) {
+                        return true
+                    }
+                    lastVolumeKeyPressTime = now
                     if (!config.volumeKeysInverted) moveUp() else moveDown()
                 }
             }
