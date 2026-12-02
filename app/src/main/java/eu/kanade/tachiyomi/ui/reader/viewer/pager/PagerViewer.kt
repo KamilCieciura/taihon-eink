@@ -391,7 +391,6 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
      */
     private var lastVolumeKeyPressTime = 0L
     private val volumeKeyDebounceMs = 350L
-    
     override fun handleKeyEvent(event: KeyEvent): Boolean {
         val isUp = event.action == KeyEvent.ACTION_UP
         val ctrlPressed = event.metaState.and(KeyEvent.META_CTRL_ON) > 0
